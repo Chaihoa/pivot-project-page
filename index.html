@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demonstration Curation for Robot Policy Learning via Task Progress and Action Informativeness</title>
+  <style>
+    :root {
+      --page-width: 1240px;
+      --hero-width: 1200px;
+      --hero-carousel-width: 960px;
+      --abstract-width: 840px;
+      --experiment-width: 1120px;
+      --body-font-family: "Inter", "Helvetica Neue", "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+      --text: #182330;
+      --text-soft: #596474;
+      --body-text: #4b5867;
+      --dot: #cfd7e2;
+      --dot-active: #33485f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: var(--text);
+      font-family: var(--body-font-family);
+      line-height: 1.64;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img,
+    video {
+      display: block;
+      max-width: 100%;
+    }
+
+    .page {
+      width: min(calc(100% - 28px), var(--page-width));
+      margin: 0 auto;
+      padding: 22px 0 72px;
+    }
+
+    .hero {
+      text-align: center;
+      padding-bottom: 4px;
+    }
+
+    .hero-inner {
+      max-width: var(--hero-width);
+      margin: 0 auto;
+    }
+
+    .paper-title {
+      margin: 0 auto 10px;
+      max-width: 760px;
+      font-size: clamp(1.72rem, 2.45vw, 2.3rem);
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -0.032em;
+    }
+
+    .hero-teaser {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .hero-carousel-wrap {
+      width: min(100%, var(--hero-carousel-width));
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .hero-carousel-shell {
+      position: relative;
+      width: 100%;
+      transform: translateX(-10px);
+    }
+
+    .hero-carousel-viewport {
+      width: 100%;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .hero-carousel-track {
+      display: flex;
+      width: 100%;
+      transform: translate3d(0, 0, 0);
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .hero-carousel-slide {
+      flex: 0 0 100%;
+      min-width: 0;
+    }
+
+    .hero-carousel-video {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .hero-nav {
+      position: absolute;
+      top: 50%;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 52px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #556273;
+      font-size: 0;
+      line-height: 1;
+      cursor: pointer;
+      transform: translateY(-50%);
+      transition: color 0.15s ease, opacity 0.15s ease;
+      opacity: 0.82;
+    }
+
+    .hero-nav:hover,
+    .hero-nav:focus-visible {
+      color: #182330;
+      opacity: 1;
+    }
+
+    .hero-nav svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      overflow: visible;
+    }
+
+    .hero-nav-prev {
+      left: -42px;
+    }
+
+    .hero-nav-next {
+      right: -42px;
+    }
+
+    .hero-dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin: 10px 0 0;
+    }
+
+    .hero-dot {
+      width: 7px;
+      height: 7px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: var(--dot);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .hero-dot.is-active {
+      background: var(--dot-active);
+      transform: scale(1.05);
+    }
+
+    .hero-caption {
+      max-width: min(100%, 820px);
+      margin: 8px auto 0;
+      color: #22303d;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .section {
+      margin: 0 auto;
+      padding-top: 42px;
+    }
+
+    .abstract-section {
+      max-width: 860px;
+    }
+
+    .experiments-section {
+      max-width: var(--experiment-width);
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      text-align: center;
+      font-size: 1.48rem;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .abstract-text {
+      width: min(100%, var(--abstract-width));
+      margin: 0 auto;
+      color: var(--body-text);
+      font-family: var(--body-font-family);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.72;
+      letter-spacing: -0.006em;
+      text-align: justify;
+      text-justify: inter-word;
+      hyphens: auto;
+    }
+
+    .experiment-groups {
+      margin-top: 4px;
+    }
+
+    .experiment-group + .experiment-group {
+      margin-top: 34px;
+    }
+
+    .subsection-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      line-height: 1.35;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+      letter-spacing: -0.01em;
+    }
+
+    .subsection-note {
+      margin: -6px 0 12px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      font-weight: 400;
+      color: #708092;
+      text-align: left;
+    }
+
+    .experiment-grid {
+      display: grid;
+      gap: 20px 18px;
+    }
+
+    .experiment-grid.real-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 14px;
+    }
+
+    .experiment-grid.sim-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px 14px;
+    }
+
+    .experiment-grid.extra-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 14px;
+    }
+
+    .experiment-item {
+      margin: 0;
+    }
+
+    .experiment-media {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .experiment-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .experiment-title {
+      margin: 9px 0 0;
+      font-size: 0.88rem;
+      line-height: 1.35;
+      font-weight: 500;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .experiment-caption {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-soft);
+      text-align: left;
+    }
+
+    .group-caption {
+      max-width: 760px;
+      margin: 12px auto 0;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text-soft);
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .paper-title {
+        font-size: clamp(1.56rem, 5.2vw, 2.02rem);
+      }
+
+      .hero-carousel-wrap {
+        width: min(100%, 860px);
+      }
+
+      .hero-carousel-shell {
+        transform: translateX(-6px);
+      }
+
+      .section-title {
+        font-size: 1.38rem;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .experiment-grid.sim-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .experiment-grid.real-grid,
+      .experiment-grid.sim-grid,
+      .experiment-grid.extra-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 16px;
+      }
+
+      .hero-carousel-wrap {
+        width: 100%;
+      }
+
+      .hero-carousel-shell {
+        transform: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(calc(100% - 20px), var(--page-width));
+        padding-top: 20px;
+      }
+
+      .section {
+        padding-top: 36px;
+      }
+
+      .section-title {
+        font-size: 1.28rem;
+      }
+
+      .hero-nav {
+        width: 30px;
+        height: 42px;
+      }
+
+      .hero-nav-prev {
+        left: -26px;
+      }
+
+      .hero-nav-next {
+        right: -26px;
+      }
+
+      .hero-caption {
+        margin-top: 6px;
+        font-size: 0.76rem;
+      }
+
+      .abstract-text {
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .subsection-title {
+        font-size: 0.94rem;
+        margin-bottom: 12px;
+      }
+
+      .subsection-note {
+        font-size: 0.75rem;
+        margin-top: -4px;
+        margin-bottom: 10px;
+      }
+
+      .experiment-grid.real-grid,
+      .experiment-grid.sim-grid,
+      .experiment-grid.extra-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .experiment-title {
+        font-size: 0.86rem;
+      }
+
+      .experiment-caption {
+        font-size: 0.79rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-inner">
+        <h1 class="paper-title">Demonstration Curation for Robot Policy Learning via Task Progress and Action Informativeness</h1>
+
+        <div class="hero-teaser" id="policy-demos">
+          <div class="hero-carousel-wrap">
+            <div class="hero-carousel-shell">
+              <button class="hero-nav hero-nav-prev" type="button" id="hero-prev" aria-label="Previous video">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M11.75 4.5 6.25 10l5.5 5.5"></path>
+                </svg>
+              </button>
+              <div class="hero-carousel-viewport">
+                <div class="hero-carousel-track" id="hero-track">
+                  <div class="hero-carousel-slide">
+                    <video class="hero-carousel-video" muted playsinline preload="auto" aria-label="Policy demonstration 1">
+                      <source src="main/main1.mp4" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="hero-carousel-slide">
+                    <video class="hero-carousel-video" muted playsinline preload="auto" aria-label="Policy demonstration 2">
+                      <source src="main/redpick_timeline_animation.mp4" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="hero-carousel-slide">
+                    <video class="hero-carousel-video" muted playsinline preload="auto" aria-label="Policy demonstration 3">
+                      <source src="main/yellowpick_timeline_animation.mp4" type="video/mp4">
+                    </video>
+                  </div>
+                </div>
+              </div>
+              <button class="hero-nav hero-nav-next" type="button" id="hero-next" aria-label="Next video">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m8.25 4.5 5.5 5.5-5.5 5.5"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="hero-dots" aria-label="Video playlist indicators">
+              <button class="hero-dot is-active" type="button" data-index="0" aria-label="Show video 1"></button>
+              <button class="hero-dot" type="button" data-index="1" aria-label="Show video 2"></button>
+              <button class="hero-dot" type="button" data-index="2" aria-label="Show video 3"></button>
+            </div>
+          </div>
+
+          <p class="hero-caption">Visualization of the demonstration quality scoring process in PIVOT, where trajectory value is estimated from both action informativeness and task progress.</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section abstract-section" id="abstract">
+        <h2 class="section-title">Abstract</h2>
+        <p class="abstract-text">
+          As robot policy learning increasingly relies on large-scale demonstration data, selecting the demonstrations that truly benefit learning has become critical to downstream performance. Existing curation methods usually focus either on state--action statistical dependence or on temporal and stage structure, making it difficult to distinguish locally predictable yet weakly progressive segments from genuinely valuable demonstrations. To address this gap, we propose <strong>Progress- and Informativeness-driven Valuation Of Trajectories (PIVOT)</strong>. PIVOT estimates latent-space state--action mutual information to characterize action informativeness, learns a relative task progress representation through cross-trajectory stage alignment, and uses its local increments to estimate segment-level task progress. It then incorporates progress-aware gating and a trajectory-level progress term to construct a unified trajectory scoring function for demonstration selection and downstream policy training. We evaluate PIVOT on RoboMimic, LIBERO, and real-world manipulation tasks. PIVOT recovers ranking trends consistent with human demonstration quality without quality labels and yields more effective training subsets under fixed data budgets. On RoboMimic, it reaches 55.2% success at a 50% budget, versus 45.4% for Random Filter and 55.1% for Full Data. On real-world pick-and-place tasks, the average success rate improves from 64.1% to 69.6%.
+        </p>
+      </section>
+
+      <section class="section experiments-section" id="experimental-videos">
+        <h2 class="section-title">Experimental Videos</h2>
+        <div class="experiment-groups">
+          <section class="experiment-group" aria-labelledby="real-world-title">
+            <h3 class="subsection-title" id="real-world-title">Downstream Real-World Experiments with &#960;&#8320;</h3>
+            <p class="subsection-note">Videos are shown at 10&times; speed.</p>
+            <div class="experiment-grid real-grid">
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Real-world demo 1">
+                    <source src="zhenji/cup_5s_crop.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Real-world demo 2">
+                    <source src="zhenji/orange_5s_crop.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Real-world demo 3">
+                    <source src="zhenji/red_5s_crop.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Real-world demo 4">
+                    <source src="zhenji/round_5s_crop.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Real-world demo 5">
+                    <source src="zhenji/toy_5s_crop.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Real-world demo 6">
+                    <source src="zhenji/yellow_5s_crop.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+            </div>
+            <p class="group-caption">Six representative real-world manipulation rollouts across diverse object instances, showing consistent grasping, transfer, and placement behaviors under the same learned policy framework.</p>
+          </section>
+
+          <section class="experiment-group" aria-labelledby="simulation-title">
+            <h3 class="subsection-title" id="simulation-title">LIBERO Downstream Experiments with &#960;&#8320; and EVO-1</h3>
+            <p class="subsection-note">Videos are shown at 1.5&times; speed.</p>
+            <div class="experiment-grid sim-grid">
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Simulation demo 1">
+                    <source src="fangzhen/task1_episode1_3s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Simulation demo 2">
+                    <source src="fangzhen/task3_episode1_3s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Simulation demo 3">
+                    <source src="fangzhen/task3_episode9_3s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Simulation demo 4">
+                    <source src="fangzhen/task4_episode7_3s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Simulation demo 5">
+                    <source src="fangzhen/task5_episode1_3s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Simulation demo 6">
+                    <source src="fangzhen/task7_episode6_3s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Simulation demo 7">
+                    <source src="fangzhen/task10_episode1_3s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Simulation demo 8">
+                    <source src="fangzhen/task10_episode1(1)_3s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+            </div>
+            <p class="group-caption">Representative simulation rollouts across the updated task set, shown in the same compact qualitative format as the real-world experiments for direct visual comparison.</p>
+          </section>
+
+          <section class="experiment-group" aria-labelledby="additional-title">
+            <h3 class="subsection-title" id="additional-title">RoboMimic Behavioral Cloning Performance</h3>
+            <p class="subsection-note">Videos are shown at 4&times; speed.</p>
+            <div class="experiment-grid extra-grid">
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Additional simulation case 1">
+                    <source src="fangzhen2/ep_00_success-1_reward-47.00_len-200_5s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Additional simulation case 2">
+                    <source src="fangzhen2/ep_00_success-1_reward-188.00_len-200_5s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+
+              <figure class="experiment-item">
+                <div class="experiment-media">
+                  <video class="experiment-video" autoplay loop muted playsinline preload="metadata" aria-label="Additional simulation case 3">
+                    <source src="fangzhen2/ep_00_success-1_reward-229.00_len-200_5s.mp4" type="video/mp4">
+                  </video>
+                </div>
+              </figure>
+            </div>
+            <p class="group-caption">Additional simulation cases shown in the same compact qualitative layout, highlighting successful policy behavior across distinct rollout instances and reward levels.</p>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var heroTrack = document.getElementById("hero-track");
+      var heroPrev = document.getElementById("hero-prev");
+      var heroNext = document.getElementById("hero-next");
+      var heroDots = Array.prototype.slice.call(document.querySelectorAll(".hero-dot"));
+      var heroVideos = Array.prototype.slice.call(document.querySelectorAll(".hero-carousel-video"));
+      var heroIndex = 0;
+
+      function syncDots() {
+        heroDots.forEach(function (dot, index) {
+          if (index === heroIndex) {
+            dot.classList.add("is-active");
+          } else {
+            dot.classList.remove("is-active");
+          }
+        });
+      }
+
+      function syncTrack() {
+        heroTrack.style.transform = "translate3d(-" + (heroIndex * 100) + "%, 0, 0)";
+      }
+
+      function syncVideos(restartActive) {
+        heroVideos.forEach(function (video, index) {
+          video.muted = true;
+          video.defaultMuted = true;
+          video.volume = 0;
+          video.controls = false;
+
+          if (index === heroIndex) {
+            if (restartActive) {
+              try {
+                video.currentTime = 0;
+              } catch (error) {}
+            }
+
+            var playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(function () {});
+            }
+          } else {
+            video.pause();
+          }
+        });
+      }
+
+      function updateHeroCarousel(restartActive) {
+        syncDots();
+        syncTrack();
+        syncVideos(restartActive);
+      }
+
+      function stepHeroCarousel(delta) {
+        heroIndex = (heroIndex + delta + heroVideos.length) % heroVideos.length;
+        updateHeroCarousel(true);
+      }
+
+      heroVideos.forEach(function (video, index) {
+        video.setAttribute("muted", "");
+        video.addEventListener("play", function () {
+          video.muted = true;
+          video.defaultMuted = true;
+          video.volume = 0;
+        });
+        video.addEventListener("volumechange", function () {
+          video.muted = true;
+          video.defaultMuted = true;
+          video.volume = 0;
+        });
+        video.addEventListener("ended", function () {
+          if (index === heroIndex) {
+            stepHeroCarousel(1);
+          }
+        });
+      });
+
+      heroPrev.addEventListener("click", function () {
+        stepHeroCarousel(-1);
+      });
+
+      heroNext.addEventListener("click", function () {
+        stepHeroCarousel(1);
+      });
+
+      heroDots.forEach(function (dot) {
+        dot.addEventListener("click", function () {
+          heroIndex = Number(dot.getAttribute("data-index"));
+          updateHeroCarousel(true);
+        });
+      });
+
+      updateHeroCarousel(true);
+    }());
+  </script>
+</body>
+</html>
